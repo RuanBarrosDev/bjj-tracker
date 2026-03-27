@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BJJ Tracker">
+<meta name="theme-color" content="#0A0A0A">
+<title>BJJ Tracker — Ruan</title>
+
+<!-- PWA Manifest inline -->
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22BJJ%20Tracker%20%E2%80%94%20Ruan%22%2C%22short_name%22%3A%22BJJ%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230A0A0A%22%2C%22theme_color%22%3A%22%230A0A0A%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%2527http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%2527%2520viewBox%3D%270%25200%252096%252096%2527%253E%253Crect%2520width%3D%252796%2527%2520height%3D%252796%2527%2520fill%3D%2527%25230A0A0A%2527%2520rx%3D%252722%2527%2F%253E%253Ctext%2520x%3D%252748%2527%2520y%3D%252768%2527%2520font-size%3D%252756%2527%2520text-anchor%3D%2527middle%2527%253E%25F0%259F%25A5%258B%253C%2Ftext%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22any%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+
+<!-- Apple touch icon -->
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'><rect width='96' height='96' fill='%230A0A0A' rx='22'/><text x='48' y='68' font-size='56' text-anchor='middle'>🥋</text></svg>">
+
+<style>
+:root{
+  --red:#E02020;--red2:rgba(224,32,32,0.12);
+  --black:#0A0A0A;--s1:#111;--s2:#1A1A1A;--s3:#222;--s4:#2C2C2C;
+  --border:rgba(255,255,255,0.07);
+  --text:#EFEFEF;--muted:#666;--muted2:#444;
+  --gold:#C8973A;--green:#2DBF72;--blue:#3A8FD4;
+  --r:8px;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;height:100%}
+body{
+  background:var(--black);color:var(--text);
+  font-family:-apple-system,'SF Pro Text',system-ui,sans-serif;
+  min-height:100%;font-size:14px;
+  padding-top:var(--safe-top);
+  padding-bottom:calc(60px + var(--safe-bot));
+  overscroll-behavior:none;
+}
+
+/* ── HEADER ── */
+header{
+  padding:16px 18px 14px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--black);
+  position:sticky;top:0;z-index:50;
+}
+.logo{font-size:20px;font-weight:800;letter-spacing:1px}
+.logo span{color:var(--red)}
+.header-right{text-align:right;line-height:1.4}
+.hdate{font-size:12px;font-weight:600}
+.hday{font-size:11px;color:var(--muted)}
+
+/* ── BOTTOM NAV ── */
+.bnav{
+  position:fixed;bottom:0;left:0;right:0;
+  background:var(--s1);border-top:1px solid var(--border);
+  display:grid;grid-template-columns:repeat(4,1fr);
+  padding-bottom:var(--safe-bot);z-index:100;
+}
+.bnav-btn{
+  background:none;border:none;
+  display:flex;flex-direction:column;align-items:center;
+  padding:8px 4px 6px;cursor:pointer;
+  color:var(--muted);transition:color .15s;gap:3px;
+}
+.bnav-btn.active{color:var(--red)}
+.bnav-icon{font-size:20px;line-height:1}
+.bnav-lbl{font-size:9px;font-weight:600;letter-spacing:0.5px;text-transform:uppercase}
+
+/* ── TABS ── */
+main{padding:14px 14px 8px;max-width:520px;margin:0 auto}
+.tab{display:none;animation:up .2s ease}
+.tab.active{display:block}
+@keyframes up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── SECTION LABEL ── */
+.slbl{
+  font-size:10px;font-weight:700;letter-spacing:2.5px;
+  color:var(--muted);text-transform:uppercase;
+  margin:20px 0 10px;
+  display:flex;align-items:center;gap:8px;
+}
+.slbl::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ── MACRO BAR ── */
+.macro-wrap{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:var(--r);padding:14px;margin-bottom:12px;
+}
+.macro-top-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.macro-title{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+.kcal-total{font-size:18px;font-weight:800;color:var(--gold)}
+.kcal-meta{font-size:10px;color:var(--muted)}
+.mrow{margin-bottom:9px}
+.mrow:last-child{margin-bottom:0}
+.mrow-top{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+.mrow-val{font-weight:700}
+.bar{height:3px;background:var(--s4);border-radius:2px;overflow:hidden}
+.bar-inner{height:100%;border-radius:2px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+
+/* ── MEAL CARD ── */
+.meal{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:var(--r);margin-bottom:8px;overflow:hidden;
+  transition:border-color .2s;
+}
+.meal.done{border-color:rgba(45,191,114,0.3);background:rgba(45,191,114,0.02)}
+.meal-head{
+  display:grid;grid-template-columns:48px 1fr 36px;
+  gap:10px;align-items:center;padding:12px 12px 12px 14px;
+  cursor:pointer;
+}
+.mtime{font-size:18px;font-weight:800;color:var(--red);line-height:1}
+.mname{font-size:13px;font-weight:700;margin-bottom:2px}
+.minfo{font-size:11px;color:var(--muted)}
+.mcheck{
+  width:30px;height:30px;border-radius:50%;
+  border:2px solid var(--muted2);background:none;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .2s;flex-shrink:0;
+  -webkit-appearance:none;
+}
+.mcheck.on{background:var(--green);border-color:var(--green)}
+.mcheck svg{display:none}
+.mcheck.on svg{display:block}
+
+.meal-vars{display:none;padding:0 12px 12px;border-top:1px solid var(--border);padding-top:10px}
+.meal-vars.open{display:block}
+.var-lbl{font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
+.var{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:6px;padding:10px 12px;margin-bottom:6px;
+  cursor:pointer;transition:all .15s;
+}
+.var:last-child{margin-bottom:0}
+.var.sel{border-color:var(--red);background:var(--red2)}
+.var-name{font-size:13px;font-weight:600;margin-bottom:3px}
+.var-desc{font-size:11px;color:var(--muted);line-height:1.5}
+.var-nums{display:flex;gap:10px;margin-top:5px}
+.var-num{font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;background:var(--s3)}
+.supl-bar{
+  margin-top:8px;padding:8px 10px;
+  background:rgba(58,143,212,0.08);border-left:2px solid var(--blue);
+  border-radius:0 4px 4px 0;font-size:11px;color:var(--blue);
+}
+
+/* ── LOG FORM ── */
+.form{display:grid;gap:10px}
+.field label{
+  display:block;font-size:10px;font-weight:700;
+  letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:6px;
+}
+.field input,.field select,.field textarea{
+  width:100%;background:var(--s2);border:1px solid var(--border);
+  border-radius:var(--r);padding:11px 12px;
+  color:var(--text);font-size:14px;outline:none;
+  -webkit-appearance:none;appearance:none;
+  transition:border-color .15s;resize:vertical;
+  font-family:inherit;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:rgba(224,32,32,0.5)}
+.field textarea{min-height:72px}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23666' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+.stars{display:flex;gap:6px;margin-top:2px}
+.star{
+  flex:1;height:34px;background:var(--s2);border:1px solid var(--border);
+  border-radius:6px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:13px;font-weight:700;color:var(--muted);
+  transition:all .15s;
+}
+.star.on{background:rgba(200,151,58,0.15);border-color:var(--gold);color:var(--gold)}
+
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tag{
+  padding:5px 10px;border-radius:20px;
+  border:1px solid var(--border);font-size:11px;font-weight:500;
+  cursor:pointer;background:var(--s2);color:var(--muted);transition:all .15s;
+}
+.tag.on{background:var(--red2);border-color:rgba(224,32,32,0.4);color:var(--text)}
+
+.btn-save{
+  background:var(--red);color:#fff;border:none;
+  border-radius:var(--r);padding:14px;
+  font-size:15px;font-weight:800;letter-spacing:1px;
+  cursor:pointer;width:100%;margin-top:4px;
+  transition:all .2s;
+}
+.btn-save:active{transform:scale(0.98);background:#c01818}
+
+/* ── GYM DAY PICKER ── */
+.day-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+.dp{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:var(--r);padding:10px 6px;text-align:center;
+  cursor:pointer;transition:all .15s;
+}
+.dp.on{border-color:var(--gold);background:rgba(200,151,58,0.08)}
+.dp-name{font-size:12px;font-weight:700;margin-bottom:2px}
+.dp-focus{font-size:10px;color:var(--muted)}
+.dp.on .dp-focus{color:var(--gold)}
+
+/* ── EXERCISE BLOCK ── */
+.ex-block{
+  background:var(--s2);border:1px solid var(--border);
+  border-radius:var(--r);padding:12px;margin-bottom:8px;
+}
+.ex-name{font-size:12px;font-weight:700;margin-bottom:10px;color:var(--text)}
+.sets-header{
+  display:grid;grid-template-columns:22px 1fr 1fr 1fr;
+  gap:6px;margin-bottom:4px;
+}
+.sh{font-size:9px;color:var(--muted);text-align:center;letter-spacing:1px;text-transform:uppercase}
+.set-row{
+  display:grid;grid-template-columns:22px 1fr 1fr 1fr;
+  gap:6px;margin-bottom:5px;align-items:center;
+}
+.sn{font-size:11px;font-weight:700;color:var(--muted2);text-align:center}
+.si{
+  background:var(--s3);border:1px solid var(--border);border-radius:5px;
+  padding:8px 4px;color:var(--text);font-size:13px;text-align:center;
+  outline:none;transition:border-color .15s;width:100%;font-family:inherit;
+}
+.si:focus{border-color:rgba(224,32,32,0.4)}
+.add-set{
+  background:none;border:1px dashed var(--border);border-radius:5px;
+  padding:7px;color:var(--muted);cursor:pointer;
+  font-size:11px;width:100%;transition:all .15s;margin-top:2px;
+}
+.add-set:active{border-color:var(--red);color:var(--red)}
+
+/* ── HISTORY ── */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stat{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:var(--r);padding:14px 8px;text-align:center;
+}
+.stat-n{font-size:34px;font-weight:800;color:var(--red);line-height:1}
+.stat-l{font-size:9px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-top:4px}
+
+.hist-empty{text-align:center;padding:48px 16px;color:var(--muted);line-height:1.8;font-size:13px}
+
+.hi{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:var(--r);padding:14px;margin-bottom:8px;
+}
+.hi-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.hi-date{font-size:17px;font-weight:800;color:var(--red)}
+.hi-right{display:flex;align-items:center;gap:6px}
+.badge{
+  font-size:9px;font-weight:700;letter-spacing:1.5px;padding:3px 8px;
+  border-radius:20px;text-transform:uppercase;
+}
+.badge-jj{background:var(--red2);color:var(--red)}
+.badge-gym{background:rgba(200,151,58,0.12);color:var(--gold)}
+.del{
+  background:none;border:none;color:var(--muted2);
+  font-size:16px;padding:2px 6px;cursor:pointer;border-radius:4px;
+}
+.del:active{color:var(--red)}
+.hi-body{font-size:12px;color:var(--muted);line-height:1.7}
+.hi-body strong{color:var(--text);font-weight:600}
+.hi-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.hi-tag{font-size:10px;padding:2px 8px;background:var(--s3);border-radius:20px;color:var(--muted)}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:calc(70px + var(--safe-bot));left:50%;
+  transform:translateX(-50%) translateY(10px);
+  background:var(--green);color:#000;font-weight:700;
+  font-size:12px;letter-spacing:1px;text-transform:uppercase;
+  padding:10px 20px;border-radius:20px;
+  opacity:0;transition:all .3s;pointer-events:none;z-index:999;
+  white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── INSTALL BANNER ── */
+.install-banner{
+  background:var(--s2);border:1px solid rgba(200,151,58,0.3);
+  border-radius:var(--r);padding:12px 14px;margin-bottom:14px;
+  display:flex;align-items:center;gap:10px;
+}
+.install-icon{font-size:24px;flex-shrink:0}
+.install-text{flex:1;font-size:12px;color:var(--muted);line-height:1.5}
+.install-text strong{color:var(--gold);display:block;margin-bottom:2px}
+.install-close{background:none;border:none;color:var(--muted2);font-size:18px;cursor:pointer;padding:0 4px}
+
+/* ── TIP ── */
+.tip{
+  background:rgba(58,143,212,0.07);border-left:2px solid var(--blue);
+  padding:10px 12px;font-size:12px;color:var(--muted);
+  border-radius:0 var(--r) var(--r) 0;margin-bottom:12px;line-height:1.6;
+}
+.tip strong{color:var(--blue)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">RUAN<span>.</span>BJJ</div>
+  <div class="header-right">
+    <div class="hdate" id="hdate"></div>
+    <div class="hday" id="hday"></div>
+  </div>
+</header>
+
+<main>
+
+<!-- ════ REFEIÇÕES ════ -->
+<div class="tab active" id="tab-ref">
+  <div id="installBanner" class="install-banner" style="display:none">
+    <div class="install-icon">📲</div>
+    <div class="install-text">
+      <strong>Instalar como app</strong>
+      iOS: toque em Compartilhar → "Adicionar à Tela Inicial"<br>
+      Android: menu ⋮ → "Adicionar à tela inicial"
+    </div>
+    <button class="install-close" onclick="document.getElementById('installBanner').style.display='none'">✕</button>
+  </div>
+
+  <div class="macro-wrap">
+    <div class="macro-top-row">
+      <div class="macro-title">Meta do dia</div>
+      <div><span class="kcal-total" id="kcalTotal">0</span> <span class="kcal-meta">/ 3.300 kcal</span></div>
+    </div>
+    <div class="mrow">
+      <div class="mrow-top"><span>🥩 Proteína</span><span class="mrow-val" id="pVal" style="color:var(--red)">0g</span></div>
+      <div class="bar"><div class="bar-inner" id="pBar" style="width:0%;background:var(--red)"></div></div>
+    </div>
+    <div class="mrow">
+      <div class="mrow-top"><span>🍚 Carboidrato</span><span class="mrow-val" id="cVal" style="color:var(--gold)">0g</span></div>
+      <div class="bar"><div class="bar-inner" id="cBar" style="width:0%;background:var(--gold)"></div></div>
+    </div>
+    <div class="mrow">
+      <div class="mrow-top"><span>🥑 Gordura</span><span class="mrow-val" id="gVal" style="color:var(--green)">0g</span></div>
+      <div class="bar"><div class="bar-inner" id="gBar" style="width:0%;background:var(--green)"></div></div>
+    </div>
+  </div>
+  <div id="mealsWrap"></div>
+</div>
+
+<!-- ════ LOG JJ ════ -->
+<div class="tab" id="tab-jj">
+  <div class="tip"><strong>📓 Após cada rola:</strong> 2 min de registro = semanas de evolução acelerada.</div>
+  <div class="form">
+    <div class="row2">
+      <div class="field"><label>Data</label><input type="date" id="jDate"></div>
+      <div class="field">
+        <label>Local</label>
+        <select id="jLocal">
+          <option>GB Coreu</option>
+          <option>Atlética de Direito</option>
+          <option>No-Gi GB Coreu</option>
+          <option>Outro</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Fase atual</label>
+      <select id="jFocus">
+        <option>Defesa e Sobrevivência</option>
+        <option>Jogo por Baixo — Guarda</option>
+        <option>Jogo por Cima — Passagem</option>
+        <option>Controle de Posição</option>
+        <option>Quedas e Wrestling</option>
+        <option>Finalizações</option>
+        <option>Sparring Livre</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>⚡ Energia no treino</label>
+      <div class="stars" id="sEnergia">
+        <div class="star" onclick="setStar('energia',1)">1</div>
+        <div class="star" onclick="setStar('energia',2)">2</div>
+        <div class="star" onclick="setStar('energia',3)">3</div>
+        <div class="star" onclick="setStar('energia',4)">4</div>
+        <div class="star" onclick="setStar('energia',5)">5</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>✅ O que funcionou</label>
+      <textarea id="jOk" placeholder="Ex: Scissor sweep funcionou 2x. Triângulo quase fechou..."></textarea>
+    </div>
+    <div class="field">
+      <label>❌ O que precisa melhorar</label>
+      <textarea id="jFail" placeholder="Ex: Perco a guarda com postagem forte. Escape do 100kg ainda falha..."></textarea>
+    </div>
+    <div class="field">
+      <label>🧠 Técnicas do treino</label>
+      <div class="tags" id="tecTags">
+        <div class="tag" onclick="tTag(this)">Scissor Sweep</div>
+        <div class="tag" onclick="tTag(this)">Hip Bump</div>
+        <div class="tag" onclick="tTag(this)">Triângulo</div>
+        <div class="tag" onclick="tTag(this)">Omoplata</div>
+        <div class="tag" onclick="tTag(this)">Mata-leão</div>
+        <div class="tag" onclick="tTag(this)">Guilhotina</div>
+        <div class="tag" onclick="tTag(this)">Armlock</div>
+        <div class="tag" onclick="tTag(this)">Kimura</div>
+        <div class="tag" onclick="tTag(this)">Chave de Pé</div>
+        <div class="tag" onclick="tTag(this)">Toreando</div>
+        <div class="tag" onclick="tTag(this)">Split Squat</div>
+        <div class="tag" onclick="tTag(this)">Headquarters</div>
+        <div class="tag" onclick="tTag(this)">Saída Montada</div>
+        <div class="tag" onclick="tTag(this)">Saída 100kg</div>
+        <div class="tag" onclick="tTag(this)">Saída Costas</div>
+        <div class="tag" onclick="tTag(this)">Double Leg</div>
+        <div class="tag" onclick="tTag(this)">Single Leg</div>
+        <div class="tag" onclick="tTag(this)">Sprawl</div>
+        <div class="tag" onclick="tTag(this)">De la Riva</div>
+        <div class="tag" onclick="tTag(this)">Aranha</div>
+        <div class="tag" onclick="tTag(this)">Laçada</div>
+      </div>
+    </div>
+    <div class="field">
+      <label>🎯 Eficiência no rola</label>
+      <div class="stars" id="sEfic">
+        <div class="star" onclick="setStar('efic',1)">1</div>
+        <div class="star" onclick="setStar('efic',2)">2</div>
+        <div class="star" onclick="setStar('efic',3)">3</div>
+        <div class="star" onclick="setStar('efic',4)">4</div>
+        <div class="star" onclick="setStar('efic',5)">5</div>
+      </div>
+    </div>
+    <div class="field"><label>💬 Observações</label><textarea id="jObs" placeholder="Parceiros, insights do professor, lesão leve..."></textarea></div>
+    <button class="btn-save" onclick="saveJJ()">SALVAR TREINO DE JJ</button>
+  </div>
+</div>
+
+<!-- ════ ACADEMIA ════ -->
+<div class="tab" id="tab-gym">
+  <div class="tip"><strong>📈 Anote cada carga.</strong> Sem registro = sem progressão garantida.</div>
+  <div class="day-pick" id="dayPick">
+    <div class="dp on" onclick="pickDay('puxar',this)"><div class="dp-name">TERÇA</div><div class="dp-focus">Puxar</div></div>
+    <div class="dp" onclick="pickDay('emp',this)"><div class="dp-name">QUINTA</div><div class="dp-focus">Empurrar</div></div>
+    <div class="dp" onclick="pickDay('pernas',this)"><div class="dp-name">SÁB</div><div class="dp-focus">Pernas+Core</div></div>
+  </div>
+  <div class="row2" style="margin-bottom:10px">
+    <div class="field"><label>Data</label><input type="date" id="gDate"></div>
+    <div class="field">
+      <label>⚡ Energia</label>
+      <div class="stars" id="sGym">
+        <div class="star" onclick="setStar('gym',1)">1</div>
+        <div class="star" onclick="setStar('gym',2)">2</div>
+        <div class="star" onclick="setStar('gym',3)">3</div>
+        <div class="star" onclick="setStar('gym',4)">4</div>
+        <div class="star" onclick="setStar('gym',5)">5</div>
+      </div>
+    </div>
+  </div>
+  <div id="exBlocks"></div>
+  <div class="field"><label>💬 Observações</label><textarea id="gObs" placeholder="PR batido, dor, postura, ajustes..."></textarea></div>
+  <button class="btn-save" onclick="saveGym()" style="margin-top:8px">SALVAR TREINO</button>
+</div>
+
+<!-- ════ HISTÓRICO ════ -->
+<div class="tab" id="tab-hist">
+  <div class="stats">
+    <div class="stat"><div class="stat-n" id="totJJ">0</div><div class="stat-l">Treinos JJ</div></div>
+    <div class="stat"><div class="stat-n" id="totGym">0</div><div class="stat-l">Academia</div></div>
+    <div class="stat"><div class="stat-n" id="totSem">0</div><div class="stat-l">Semanas</div></div>
+  </div>
+  <div id="histWrap"></div>
+</div>
+
+</main>
+
+<!-- Bottom Nav -->
+<nav class="bnav">
+  <button class="bnav-btn active" onclick="goTab('ref',this)">
+    <span class="bnav-icon">🍽</span><span class="bnav-lbl">Refeições</span>
+  </button>
+  <button class="bnav-btn" onclick="goTab('jj',this)">
+    <span class="bnav-icon">🥋</span><span class="bnav-lbl">Log JJ</span>
+  </button>
+  <button class="bnav-btn" onclick="goTab('gym',this)">
+    <span class="bnav-icon">💪</span><span class="bnav-lbl">Academia</span>
+  </button>
+  <button class="bnav-btn" onclick="goTab('hist',this)">
+    <span class="bnav-icon">📋</span><span class="bnav-lbl">Histórico</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── MEALS DATA ──────────────────────────────────
+const MEALS=[
+  {id:'cafe',time:'08h',name:'Café da manhã',supl:'💊 Creatina 5g + Vitamina D3',
+   vars:[
+    {n:'Ovos + Pão + Banana',d:'4 ovos mexidos + 3 fatias pão integral + 1 banana + leite + café',p:42,c:68,g:18,k:720},
+    {n:'Omelete + Tapioca',d:'3 ovos + 2 claras + 2 tapiocas c/ frango desfiado + 1 maçã',p:44,c:72,g:14,k:700},
+    {n:'Mingau Proteico + Ovos',d:'Aveia 60g + whey 30g + banana + 3 ovos cozidos',p:48,c:75,g:12,k:740},
+    {n:'Panqueca de Banana',d:'2 bananas + 4 ovos + aveia 30g + mel + iogurte grego 150g',p:38,c:80,g:16,k:730},
+   ]},
+  {id:'prejj',time:'11h',name:'Pré-JJ',supl:'',
+   vars:[
+    {n:'Banana + Pasta Amendoim',d:'1 banana grande + 1 col pasta de amendoim + 300ml água',p:5,c:30,g:8,k:210},
+    {n:'Tâmaras + Castanhas',d:'4 tâmaras + 8 castanhas de caju + 300ml água de coco',p:4,c:38,g:7,k:225},
+    {n:'Banana + Mel + Aveia',d:'1 banana + 1 col mel + 30g aveia + 300ml água',p:4,c:42,g:2,k:200},
+   ]},
+  {id:'posjj',time:'13h30',name:'Pós-JJ',supl:'💊 Ômega-3',
+   vars:[
+    {n:'Whey + Banana + Água c/ Sal',d:'Whey 40g + 1 banana + 600ml água c/ sal e limão',p:40,c:28,g:2,k:280},
+    {n:'Whey + Manga + Água de Coco',d:'Whey 40g + 150g manga + 300ml água de coco',p:40,c:35,g:2,k:310},
+    {n:'Iogurte + Whey + Fruta',d:'Iogurte grego 150g + whey 20g + 1 banana',p:44,c:30,g:5,k:330},
+   ]},
+  {id:'almoco',time:'14h',name:'Almoço',supl:'',
+   vars:[
+    {n:'Frango + Arroz + Feijão',d:'220g frango grelhado + 1½ xíc arroz + feijão + legumes + azeite',p:55,c:90,g:12,k:820},
+    {n:'Patinho + Arroz + Lentilha',d:'220g patinho + 1½ xíc arroz + lentilha cozida + salada',p:58,c:85,g:10,k:810},
+    {n:'Salmão + Batata Doce',d:'200g salmão assado + 200g batata doce + brócolis + azeite',p:50,c:72,g:22,k:830},
+    {n:'Frango + Macarrão Integral',d:'200g frango + 100g macarrão integral + molho caseiro',p:52,c:95,g:10,k:840},
+    {n:'Atum + Arroz + Feijão',d:'2 latas atum + 1½ xíc arroz + feijão + legumes',p:56,c:88,g:14,k:800},
+   ]},
+  {id:'lanche',time:'17h',name:'Lanche',supl:'',
+   vars:[
+    {n:'Iogurte Grego + Granola',d:'Iogurte grego 200g + granola 30g + 10 castanhas + 1 maçã',p:20,c:45,g:14,k:380},
+    {n:'Cottage + Frutas + Chia',d:'Cottage 200g + 100g morango + 1 col chia + mel',p:24,c:30,g:6,k:270},
+    {n:'Whey + Aveia + Banana',d:'Whey 30g + aveia 40g + 1 banana (vitamina)',p:32,c:52,g:4,k:360},
+    {n:'Ovos Cozidos + Fruta',d:'3 ovos cozidos + 1 laranja + 10 amêndoas',p:22,c:25,g:16,k:320},
+   ]},
+  {id:'jantar',time:'18h30',name:'Jantar',supl:'',
+   vars:[
+    {n:'Salmão + Batata Doce',d:'180g salmão assado + 150g batata doce + salada + azeite',p:40,c:40,g:18,k:560},
+    {n:'Frango + Arroz Integral',d:'180g frango + 80g arroz integral + legumes grelhados',p:42,c:55,g:10,k:490},
+    {n:'Atum + Macarrão Integral',d:'170g atum + 80g macarrão integral + abobrinha + azeite',p:44,c:60,g:10,k:500},
+    {n:'Carne + Batata Doce',d:'180g patinho/filé + 150g batata doce + salada',p:45,c:42,g:12,k:490},
+    {n:'Omelete Proteica + Quinoa',d:'4 ovos + 2 claras + legumes + 70g quinoa cozida',p:44,c:38,g:18,k:490},
+   ]},
+  {id:'ceia',time:'22h30',name:'Ceia',supl:'💊 Magnésio Bisglicina 300mg',
+   vars:[
+    {n:'Cottage + Pasta Amendoim',d:'200g cottage + 1 col pasta amendoim + chá camomila',p:28,c:6,g:10,k:250},
+    {n:'Iogurte Grego + Chia',d:'200g iogurte grego + 1 col chia + 1 col pasta amendoim',p:24,c:8,g:12,k:240},
+    {n:'Skyr + Nozes',d:'250g skyr/iogurte coado + 8 nozes + chá',p:30,c:5,g:14,k:270},
+   ]},
+];
+
+const GYMS={
+  puxar:{n:'PUXAR — Costas + Bíceps + Pegada',ex:['Barra fixa pronada','Remada curvada barra','Remada unilateral haltere','Puxada supinada','Rosca direta barra W','Dead hang','Farmer carry']},
+  emp:{n:'EMPURRAR — Peito + Ombro + Tríceps',ex:['Supino reto barra','Desenvolvimento militar','Supino inclinado halteres','Elevação lateral','Tríceps corda','Prancha com rotação','Push-up explosivo']},
+  pernas:{n:'PERNAS + CORE — Funcional JJ',ex:['Agachamento livre barra','Levantamento terra','Avanço caminhando halteres','Hip thrust barra','Turkish Get-Up','Ab wheel','Agachamento búlgaro']},
+};
+
+// ── STATE ──────────────────────────────────────
+let selVars={},checked={},stars={energia:0,efic:0,gym:0};
+let curGymDay='puxar',setNums={};
+let logs=[];
+
+// ── INIT ───────────────────────────────────────
+function init(){
+  const n=new Date();
+  const days=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  const months=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  document.getElementById('hdate').textContent=`${n.getDate()} ${months[n.getMonth()]} ${n.getFullYear()}`;
+  document.getElementById('hday').textContent=days[n.getDay()];
+
+  const today=n.toISOString().split('T')[0];
+  document.getElementById('jDate').value=today;
+  document.getElementById('gDate').value=today;
+
+  // random daily variation — seeded by date so same all day
+  const seed=parseInt(today.replace(/-/g,''));
+  MEALS.forEach((m,i)=>{
+    const savedKey='sel_'+today+'_'+m.id;
+    const saved=localStorage.getItem(savedKey);
+    selVars[m.id]=saved!==null?parseInt(saved):((seed+i*7)%m.vars.length);
+    const chkKey='chk_'+today+'_'+m.id;
+    checked[m.id]=localStorage.getItem(chkKey)==='1';
+  });
+
+  logs=JSON.parse(localStorage.getItem('bjj_logs')||'[]');
+
+  // show install banner on mobile first visit
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isAndroid=/android/i.test(navigator.userAgent);
+  const isStandalone=window.matchMedia('(display-mode:standalone)').matches||window.navigator.standalone;
+  if((isIOS||isAndroid)&&!isStandalone&&!localStorage.getItem('installDismissed')){
+    document.getElementById('installBanner').style.display='flex';
+  }
+
+  renderMeals();
+  renderGym();
+  renderHist();
+}
+
+// ── MEALS ──────────────────────────────────────
+function renderMeals(){
+  document.getElementById('mealsWrap').innerHTML=MEALS.map(m=>mealHTML(m)).join('');
+  updateMacros();
+}
+
+function mealHTML(m){
+  const vi=selVars[m.id];
+  const v=m.vars[vi];
+  const done=checked[m.id];
+  return`<div class="meal${done?' done':''}" id="mc-${m.id}">
+  <div class="meal-head" onclick="toggleMeal('${m.id}')">
+    <div class="mtime">${m.time}</div>
+    <div><div class="mname">${m.name}</div><div class="minfo">${v.n} · ${v.k}kcal</div></div>
+    <button class="mcheck${done?' on':''}" onclick="chkMeal(event,'${m.id}')">
+      <svg width="12" height="9" viewBox="0 0 12 9" fill="none"><path d="M1 4.5L4.5 8L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+  <div class="meal-vars" id="mv-${m.id}">
+    <div class="var-lbl">Opções de hoje</div>
+    ${m.vars.map((v,i)=>`
+    <div class="var${i===vi?' sel':''}" onclick="pickVar('${m.id}',${i})">
+      <div class="var-name">${v.n}</div>
+      <div class="var-desc">${v.d}</div>
+      <div class="var-nums">
+        <span class="var-num" style="color:var(--red)">🥩 ${v.p}g</span>
+        <span class="var-num" style="color:var(--gold)">🍚 ${v.c}g</span>
+        <span class="var-num" style="color:var(--green)">🥑 ${v.g}g</span>
+        <span class="var-num" style="color:var(--gold)">${v.k}kcal</span>
+      </div>
+    </div>`).join('')}
+    ${m.supl?`<div class="supl-bar">${m.supl}</div>`:''}
+  </div>
+</div>`;
+}
+
+function toggleMeal(id){
+  document.getElementById('mv-'+id).classList.toggle('open');
+}
+
+function pickVar(id,i){
+  selVars[id]=i;
+  const today=new Date().toISOString().split('T')[0];
+  localStorage.setItem('sel_'+today+'_'+id,i);
+  const m=MEALS.find(x=>x.id===id);
+  const card=document.getElementById('mc-'+id);
+  const v=m.vars[i];
+  card.querySelector('.minfo').textContent=`${v.n} · ${v.k}kcal`;
+  card.querySelectorAll('.var').forEach((el,j)=>el.classList.toggle('sel',j===i));
+  updateMacros();
+}
+
+function chkMeal(e,id){
+  e.stopPropagation();
+  checked[id]=!checked[id];
+  const today=new Date().toISOString().split('T')[0];
+  localStorage.setItem('chk_'+today+'_'+id,checked[id]?'1':'0');
+  const card=document.getElementById('mc-'+id);
+  card.classList.toggle('done',checked[id]);
+  card.querySelector('.mcheck').classList.toggle('on',checked[id]);
+  updateMacros();
+}
+
+function updateMacros(){
+  let p=0,c=0,g=0,k=0;
+  MEALS.forEach(m=>{
+    if(checked[m.id]){const v=m.vars[selVars[m.id]];p+=v.p;c+=v.c;g+=v.g;k+=v.k;}
+  });
+  document.getElementById('kcalTotal').textContent=k;
+  document.getElementById('pVal').textContent=p+'g';
+  document.getElementById('cVal').textContent=c+'g';
+  document.getElementById('gVal').textContent=g+'g';
+  document.getElementById('pBar').style.width=Math.min(100,p/156*100)+'%';
+  document.getElementById('cBar').style.width=Math.min(100,c/370*100)+'%';
+  document.getElementById('gBar').style.width=Math.min(100,g/85*100)+'%';
+}
+
+// ── STARS / TAGS ───────────────────────────────
+function setStar(type,val){
+  stars[type]=val;
+  const map={energia:'sEnergia',efic:'sEfic',gym:'sGym'};
+  document.getElementById(map[type]).querySelectorAll('.star').forEach((s,i)=>s.classList.toggle('on',i<val));
+}
+function tTag(el){el.classList.toggle('on')}
+
+// ── JJ SAVE ────────────────────────────────────
+function saveJJ(){
+  const date=document.getElementById('jDate').value;
+  if(!date){toast('Selecione a data!');return;}
+  const ok=document.getElementById('jOk').value.trim();
+  const fail=document.getElementById('jFail').value.trim();
+  if(!ok&&!fail){toast('Preencha ao menos um campo!');return;}
+  const tags=[...document.querySelectorAll('#tecTags .tag.on')].map(t=>t.textContent);
+  logs.unshift({id:Date.now(),type:'jj',date,
+    local:document.getElementById('jLocal').value,
+    focus:document.getElementById('jFocus').value,
+    energia:stars.energia,efic:stars.efic,
+    ok,fail,obs:document.getElementById('jObs').value.trim(),tags
+  });
+  saveLogs();
+  document.getElementById('jOk').value='';
+  document.getElementById('jFail').value='';
+  document.getElementById('jObs').value='';
+  stars.energia=0;stars.efic=0;
+  document.querySelectorAll('#sEnergia .star,#sEfic .star').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('#tecTags .tag').forEach(t=>t.classList.remove('on'));
+  toast('🥋 Treino de JJ salvo!');
+  goTab('hist',document.querySelectorAll('.bnav-btn')[3]);
+}
+
+// ── GYM ────────────────────────────────────────
+function pickDay(day,el){
+  curGymDay=day;setNums={};
+  document.querySelectorAll('.dp').forEach(d=>d.classList.remove('on'));
+  el.classList.add('on');
+  renderGym();
+}
+
+function renderGym(){
+  const d=GYMS[curGymDay];
+  document.getElementById('exBlocks').innerHTML=
+    `<div class="slbl">${d.n}</div>`+
+    d.ex.map(ex=>exBlockHTML(ex)).join('');
+}
+
+function exBlockHTML(name){
+  const id=name.replace(/\s+/g,'_');
+  const setRows=[1,2,3,4].map(s=>`
+  <div class="set-row" id="sr-${id}-${s}">
+    <div class="sn">${s}</div>
+    <input class="si" type="number" inputmode="decimal" placeholder="kg" id="p-${id}-${s}">
+    <input class="si" type="number" inputmode="numeric" placeholder="reps" id="r-${id}-${s}">
+    <input class="si" type="text" placeholder="obs" id="o-${id}-${s}">
+  </div>`).join('');
+  return`<div class="ex-block">
+  <div class="ex-name">${name}</div>
+  <div class="sets-header">
+    <div class="sh">#</div>
+    <div class="sh">kg</div>
+    <div class="sh">reps</div>
+    <div class="sh">obs</div>
+  </div>
+  <div id="sg-${id}">${setRows}</div>
+  <button class="add-set" onclick="addSet('${id}')">+ série</button>
+</div>`;
+}
+
+function addSet(id){
+  if(!setNums[id])setNums[id]=4;
+  setNums[id]++;const n=setNums[id];
+  const row=document.createElement('div');
+  row.className='set-row';row.id=`sr-${id}-${n}`;
+  row.innerHTML=`<div class="sn">${n}</div>
+  <input class="si" type="number" inputmode="decimal" placeholder="kg" id="p-${id}-${n}">
+  <input class="si" type="number" inputmode="numeric" placeholder="reps" id="r-${id}-${n}">
+  <input class="si" type="text" placeholder="obs" id="o-${id}-${n}">`;
+  document.getElementById(`sg-${id}`).appendChild(row);
+}
+
+function saveGym(){
+  const date=document.getElementById('gDate').value;
+  if(!date){toast('Selecione a data!');return;}
+  const d=GYMS[curGymDay];
+  const exercises=d.ex.map(ex=>{
+    const id=ex.replace(/\s+/g,'_');
+    const n=setNums[id]||4;
+    const sets=[];
+    for(let s=1;s<=n;s++){
+      const p=document.getElementById(`p-${id}-${s}`)?.value;
+      const r=document.getElementById(`r-${id}-${s}`)?.value;
+      if(p||r)sets.push({s,p:p||'-',r:r||'-',o:document.getElementById(`o-${id}-${s}`)?.value||''});
+    }
+    return{name:ex,sets};
+  }).filter(e=>e.sets.length>0);
+  if(!exercises.length){toast('Registre ao menos 1 série!');return;}
+  logs.unshift({id:Date.now(),type:'gym',date,
+    day:curGymDay,dayName:d.n,
+    energia:stars.gym,exercises,
+    obs:document.getElementById('gObs').value.trim()
+  });
+  saveLogs();
+  document.getElementById('gObs').value='';
+  stars.gym=0;
+  document.querySelectorAll('#sGym .star').forEach(s=>s.classList.remove('on'));
+  setNums={};renderGym();
+  toast('💪 Treino salvo!');
+  goTab('hist',document.querySelectorAll('.bnav-btn')[3]);
+}
+
+// ── HISTORY ────────────────────────────────────
+function renderHist(){
+  const jjC=logs.filter(l=>l.type==='jj').length;
+  const gymC=logs.filter(l=>l.type==='gym').length;
+  const weeks=new Set(logs.map(l=>{
+    const d=new Date(l.date+'T12:00:00');
+    d.setDate(d.getDate()-d.getDay());
+    return d.toISOString().split('T')[0];
+  }));
+  document.getElementById('totJJ').textContent=jjC;
+  document.getElementById('totGym').textContent=gymC;
+  document.getElementById('totSem').textContent=weeks.size;
+  const w=document.getElementById('histWrap');
+  if(!logs.length){
+    w.innerHTML=`<div class="hist-empty">📋 Nenhum treino ainda.<br>Comece pelo Log JJ ou Academia!</div>`;
+    return;
+  }
+  w.innerHTML=logs.map(l=>histHTML(l)).join('');
+}
+
+function histHTML(l){
+  const d=new Date(l.date+'T12:00:00');
+  const months=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  const ds=`${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+  const st=n=>'●'.repeat(n)+'○'.repeat(5-n);
+  if(l.type==='jj'){
+    return`<div class="hi">
+  <div class="hi-top">
+    <div><div class="hi-date">🥋 ${ds}</div><div style="font-size:11px;color:var(--muted);margin-top:3px">${l.local} · ${l.focus}</div></div>
+    <div class="hi-right"><span class="badge badge-jj">JJ</span><button class="del" onclick="delLog(${l.id})">✕</button></div>
+  </div>
+  <div class="hi-body">
+    <div style="display:flex;gap:14px;margin-bottom:6px;font-size:11px">
+      <span>⚡ <strong style="color:var(--gold)">${st(l.energia)}</strong></span>
+      <span>🎯 <strong style="color:var(--green)">${st(l.efic)}</strong></span>
+    </div>
+    ${l.ok?`✅ <strong>Funcionou:</strong> ${l.ok}<br>`:''}
+    ${l.fail?`❌ <strong>Melhorar:</strong> ${l.fail}<br>`:''}
+    ${l.obs?`💬 ${l.obs}`:''}
+  </div>
+  ${l.tags?.length?`<div class="hi-tags">${l.tags.map(t=>`<span class="hi-tag">${t}</span>`).join('')}</div>`:''}
+</div>`;
+  }
+  const exS=l.exercises?.slice(0,3).map(e=>`${e.name}(${e.sets.length}s)`).join(' · ')||'';
+  return`<div class="hi">
+  <div class="hi-top">
+    <div><div class="hi-date">💪 ${ds}</div><div style="font-size:11px;color:var(--muted);margin-top:3px">${l.dayName?.split('—')[0]?.trim()||''}</div></div>
+    <div class="hi-right"><span class="badge badge-gym">GYM</span><button class="del" onclick="delLog(${l.id})">✕</button></div>
+  </div>
+  <div class="hi-body">
+    <div style="margin-bottom:5px;font-size:11px">⚡ <strong style="color:var(--gold)">${st(l.energia)}</strong></div>
+    ${exS}${l.exercises?.length>3?' · ...':''}
+    ${l.obs?`<div style="margin-top:4px">💬 ${l.obs}</div>`:''}
+  </div>
+</div>`;
+}
+
+function delLog(id){
+  if(!confirm('Remover este registro?'))return;
+  logs=logs.filter(l=>l.id!==id);
+  saveLogs();toast('🗑 Removido');
+}
+
+function saveLogs(){
+  localStorage.setItem('bjj_logs',JSON.stringify(logs));
+  renderHist();
+}
+
+// ── NAV ────────────────────────────────────────
+function goTab(id,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.bnav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ── SERVICE WORKER ─────────────────────────────
+if('serviceWorker' in navigator){
+  const sw=`
+const CACHE='bjj-v1';
+const FILES=[location.href];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
+self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));
+`;
+  const blob=new Blob([sw],{type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+}
+
+init();
+</script>
+</body>
+</html>
